@@ -82,45 +82,5 @@ struct BTree
 
 int main()
 {
-    BTree<string, 5> bt;
-    Node<string, 5> *root = new InternalNode<string, 5>;
-    root->is_leaf = false;
-    root->num_keys = 3;
-    root->key[0] = "C";
-    root->key[1] = "G";
-    root->key[2] = "K";
-    Node<string, 5> *node1 = new LeafNode<string, 5>;
-    node1->is_leaf = true;
-    node1->num_keys = 2;
-    node1->key[0] = "A";
-    node1->key[1] = "B";
-    Node<string, 5> *node2 = new LeafNode<string, 5>;
-    node2->is_leaf = true;
-    node2->num_keys = 2;
-    node2->key[0] = "D";
-    node2->key[1] = "E";
-    Node<string, 5> *node3 = new LeafNode<string, 5>;
-    node3->is_leaf = true;
-    node3->num_keys = 2;
-    node3->key[0] = "I";
-    node3->key[1] = "J";
-    
-    Node<string, 5> *node4 = new LeafNode<string, 5>;
-    node4->is_leaf = true;
-    node4->num_keys = 2;
-    node4->key[0] = "S";
-    node4->key[1] = "T";
-    static_cast<InternalNode<string, 5> *>(root)->child[0] = node1;
-    static_cast<InternalNode<string, 5> *>(root)->child[1] = node2;
-    static_cast<InternalNode<string, 5> *>(root)->child[2] = node3;
-    static_cast<InternalNode<string, 5> *>(root)->child[3] = node4;
-    bt.root = root;
-    // cout << bt.search("C") << endl;
-    // cout << bt.search("G") << endl;
-    // cout << bt.search("A") << endl;
-    // cout << bt.search("B") << endl;
-    // cout << bt.search("I") << endl;
-    // cout << bt.search("J") << endl;
-    // cout << bt.search("K") << endl;
-    bt.DFS(root);
+
 }

@@ -75,6 +75,61 @@ struct BTree
         if (!node->is_leaf)
             DFS(static_cast<InternalNode<Type, Ord> *>(node)->child[i]);
     }
+    void eraseAlg(Node<Type,Ord>*node,Type key)
+    {
+        int idx=0;
+        while (idx<node->num_keys && node->key[idx]<key)
+        {
+            idx++;
+        }
+        bool found = idx<node->num_keys && node->key[idx]==key;
+        if(node->is_leaf)
+        {
+            if(found)
+            {
+                for (int i = idx+1; i < node->num_keys; i++)
+                {
+                    node->key[i-1]=node->key[i];
+                }
+                node->num_keys--;
+            }
+        }else
+        {
+            if(found)
+            {
+                Node<Type, Ord>* curr = static_cast<InternalNode<Type, Ord>*>(node)->child[idx];
+                while (!curr->is_leaf)
+                {
+                    curr = static_cast<InternalNode<Type, Ord>*>(curr)->child[curr->num_keys];
+                }
+                Type pre = curr->key[curr->num_keys-1];
+                node->key[idx] = pre;
+                eraseAlg(static_cast<InternalNode<Type, Ord>*>(node)->child[idx],pre);
+                //fix
+            }else
+            {
+                eraseAlg(static_cast<InternalNode<Type, Ord>*>(node)->child[idx],key);
+                //fix
+            }
+        }
+    }
+    void erase(Type key)
+    {
+        if(!root) return;
+        eraseAlg(root,key);
+        if (root->num_keys==0)
+        {
+            Node<Type, Ord>* old = root;
+            if(root->is_leaf)
+            {
+                root = nullptr;
+            }else
+            {
+                root = static_cast<InternalNode<Type, Ord>*>(root)->child[0];
+            }
+            delete old;
+        }
+    }
 };
 
 int main()

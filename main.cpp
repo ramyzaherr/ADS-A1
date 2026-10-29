@@ -304,6 +304,54 @@ struct BTree
         parent->num_keys++;
         fullChild->num_keys--;
     }
+    void insertNonFull(Node<Type, Ord>* node, Type key)
+    {
+        int i = node->num_keys - 1;
+        if (node->is_leaf)
+        {
+            while (i >= 0 && node->key[i] > key)
+            {
+                node->key[i + 1] = node->key[i];
+                i--;
+            }
+            node->key[i + 1] = key;
+            node->num_keys++;
+        }
+        else
+        {
+            while (i >= 0 && node->key[i] > key)
+            {
+                i--;
+            }
+            i++;
+            Node<Type, Ord>* child = static_cast<InternalNode<Type, Ord>*>(node)->child[i];
+            if (isFull(child))
+            {
+                splitChild(static_cast<InternalNode<Type, Ord> *>(node), i, child);
+                if (key > node->key[i])
+                {
+                    i++;
+                }
+            }
+            insertNonFull(static_cast<InternalNode<Type, Ord> *>(node)->child[i], key);
+        }
+    }
+    void insert(Type key)
+    {
+        if (search(key)) return;
+        if (!root)
+        {
+            root = createLeaf();
+        }
+        if (isFull(root))
+        {
+            InternalNode<Type, Ord>* newRoot = static_cast<InternalNode<Type, Ord>*>(createInternal());
+            newRoot->child[0] = root;
+            splitChild(newRoot, 0, root);
+            root = newRoot;
+        }
+        insertNonFull(root, key);
+    }
 };
 
 int main()

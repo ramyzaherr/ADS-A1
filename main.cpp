@@ -248,6 +248,62 @@ struct BTree
         }
 
     }
+    static Node<Type, Ord>* createLeaf()
+    {
+        Node<Type,Ord>*leaf=new LeafNode<Type,Ord>();
+        leaf->is_leaf=true;
+        leaf->num_keys=0;
+        return leaf;
+    }
+    static Node<Type, Ord>* createInternal()
+    {
+        Node<Type,Ord>*node=new InternalNode<Type,Ord>();
+        node->is_leaf=false;
+        node->num_keys=0;
+        for (int i=0;i<=Ord;i++)
+        {
+            static_cast<InternalNode<Type,Ord>*>(node)->child[i]=nullptr;
+        }
+        return node;
+    }
+    static bool isFull(Node<Type, Ord>* node)
+    {
+        return node!=nullptr && node->num_keys==Ord;
+    }
+
+    void splitChild(InternalNode<Type, Ord> *parent, int index, Node<Type, Ord> *fullChild)
+    {
+        Node<Type, Ord> *node1;
+
+        if (fullChild->is_leaf) {node1 = createLeaf();}
+        else {node1 = createInternal();}
+        int mid = Ord / 2;
+
+        for (int i = mid + 1; i < Ord; i++)
+        {
+            node1->key[i - (mid + 1)] = fullChild->key[i];
+            node1->num_keys++;
+            fullChild->num_keys--;
+        }
+
+        if (!fullChild->is_leaf)
+        {
+            for (int i = mid + 1; i <= Ord; i++  )
+            {
+                static_cast<InternalNode<Type, Ord> *>(node1)->child[i-(mid+1)] = static_cast<InternalNode<Type, Ord> *>(
+                fullChild)->child[i];
+            }
+        }
+
+        for (int i=parent->num_keys;i>index;i--) {parent->key[i]=parent->key[i-1];}
+        parent->key[index]=fullChild->key[mid];
+
+
+        for (int i=parent->num_keys+1;i>index+1;i--) {parent->child[i]=parent->child[i-1];}
+        parent->child[index+1]=node1;
+        parent->num_keys++;
+        fullChild->num_keys--;
+    }
 };
 
 int main()

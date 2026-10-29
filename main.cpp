@@ -53,7 +53,7 @@ struct BTree
                 return node_key;
             currNode = static_cast<InternalNode<Type, Ord> *>(currNode)->child[i];
         }
-        
+
         return node_key;
     }
     bool search(Type key)
@@ -104,12 +104,20 @@ struct BTree
                 }
                 Type pre = curr->key[curr->num_keys-1];
                 node->key[idx] = pre;
-                eraseAlg(static_cast<InternalNode<Type, Ord>*>(node)->child[idx],pre);
+                Node<Type , Ord>* child = static_cast<InternalNode<Type, Ord>*>(node)->child[idx];
+                eraseAlg(child,pre);
                 //fix
+                if (underflow(child)) {
+                    merge(node,idx);
+                }
             }else
             {
-                eraseAlg(static_cast<InternalNode<Type, Ord>*>(node)->child[idx],key);
+                Node<Type , Ord>* child = static_cast<InternalNode<Type, Ord>*>(node)->child[idx];
+                eraseAlg(child,key);
                 //fix
+                if (underflow(child)) {
+                    merge(node,idx);
+                }
             }
         }
     }
@@ -129,6 +137,116 @@ struct BTree
             }
             delete old;
         }
+
+    }
+    bool underflow(Node<Type,Ord>* node)
+    {
+        if (node == nullptr)return false;
+
+        if (node != root)
+        {
+            if (node->num_keys <(Ord + 1)/2 - 1)
+            {
+                return true;
+            }
+            return false;
+        }
+        if (node->num_keys == 0)return true;
+        return  false;
+    }
+
+    void merge(Node<Type , Ord>* parent , int idx)
+    {
+        Node<Type, Ord>* child_node = static_cast<InternalNode<Type, Ord>*>(parent)->child[idx];
+        Node<Type, Ord>* sibling;
+        Type parent_key;
+
+        // sibling is the right node
+        if (idx != parent->num_keys)
+        {
+            sibling = static_cast<InternalNode<Type, Ord> *>(parent)->child[idx+1];
+            parent_key = static_cast<InternalNode<Type, Ord> *>(parent)->key[idx];
+            child_node->key[child_node->num_keys] = parent_key;
+            //child_node->num_keys++;
+
+            if (!child_node->is_leaf)
+            {
+                int sibling_children = sibling->num_keys + 1;
+                int i = child_node->num_keys+ 1;
+                int j = 0;
+                // move sibling children to child node
+                while (j < sibling_children)
+                {
+                    static_cast<InternalNode<Type, Ord> *>(child_node)->child[i]
+                                = static_cast<InternalNode<Type, Ord> *>(sibling)->child[j];
+                    j++;
+                    i++;
+                }
+            }
+            // move sibling keys to child node
+            int i = child_node->num_keys + 1;
+            int j = 0;
+            while (j < sibling->num_keys)
+            {
+
+                child_node->key[i] = sibling->key[j];
+                i++;
+                j++;
+            }
+            child_node->num_keys+= sibling->num_keys + 1;
+            sibling->num_keys = 0;
+            // fixing parent keys
+            for (int i = idx+1; i < parent->num_keys; i++)
+            {
+                parent->key[i-1]=parent->key[i];
+            }
+
+            // fix oarent child
+            for (int i = idx+2; i <= parent->num_keys; i++)
+            {
+                static_cast<InternalNode<Type, Ord> *>(parent)->child[i - 1]
+                         =static_cast<InternalNode<Type, Ord> *>(parent)->child[i];
+            }
+            parent->num_keys--;
+            delete sibling;
+
+        }
+        else
+        {
+            sibling = static_cast<InternalNode<Type, Ord> *>(parent)->child[idx - 1];
+            parent_key = static_cast<InternalNode<Type, Ord> *>(parent)->key[idx - 1];
+            sibling->key[sibling->num_keys] = parent_key;
+
+            // move children of child node to sibling
+            if (!sibling->is_leaf)
+            {
+                int childNode_children = child_node->num_keys + 1;
+                int i = sibling->num_keys + 1;
+                int j = 0;
+
+                while (j < childNode_children)
+                {
+                    static_cast<InternalNode<Type, Ord> *>(sibling)->child[i]
+                        =static_cast<InternalNode<Type, Ord> *>(child_node)->child[j];
+                    i++;
+                    j++;
+                }
+            }
+            // move keys of child node to sibling
+            int i = sibling->num_keys + 1;
+            int j = 0;
+            while (j < child_node->num_keys)
+            {
+                sibling->key[i] = child_node->key[j];
+                i++;
+                j++;
+            }
+            sibling->num_keys += child_node->num_keys + 1;
+            child_node->num_keys = 0;
+            parent->num_keys--;
+            delete child_node;
+        }
+
     }
     static Node<Type, Ord>* createLeaf()
     {

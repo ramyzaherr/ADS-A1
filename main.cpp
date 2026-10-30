@@ -23,7 +23,7 @@ struct InternalNode : public Node<Type, Ord>
 template <typename Type, int Ord>
 struct BTree
 {
-    Node<Type, Ord> *root;
+    Node<Type, Ord> *root =nullptr;
 
     bool search(Type key)
     {
@@ -307,7 +307,7 @@ struct BTree
             static_cast<InternalNode<Type, Ord>*>(child)->child[child->num_keys+1]
                     = static_cast<InternalNode<Type, Ord>*>(sibling)->child[0];
 
-            for (int i = 1; i <= sibling->num_keys; i++) 
+            for (int i = 1; i <= sibling->num_keys; i++)
             {
                 static_cast<InternalNode<Type, Ord>*>(sibling)->child[i - 1] =
                     static_cast<InternalNode<Type, Ord>*>(sibling)->child[i];
@@ -321,14 +321,14 @@ struct BTree
     {
         Node<Type, Ord>* child = static_cast<InternalNode<Type, Ord>*>(parent)->child[idx];
         Node<Type, Ord>* sibling = static_cast<InternalNode<Type, Ord> *>(parent)->child[idx-1];
-        for (int i = child->num_keys; i > 0; i--) 
+        for (int i = child->num_keys; i > 0; i--)
         {
             child->key[i] = child->key[i - 1];
         }
         child->key[0] = parent->key[idx - 1];
         parent->key[idx - 1] = sibling->key[sibling->num_keys - 1];
         if (!child->is_leaf) {
-            for (int i = child->num_keys + 1; i > 0; i--) 
+            for (int i = child->num_keys + 1; i > 0; i--)
             {
                     static_cast<InternalNode<Type, Ord>*>(child)->child[i] =
                         static_cast<InternalNode<Type, Ord>*>(child)->child[i - 1];
@@ -366,36 +366,31 @@ struct BTree
         merge(parent,idx);
     }
 
-    void insertNonFull(Node<Type, Ord>* node, Type key)
+    void insertAlg(Node<Type, Ord>* node, Type key)
     {
         int i = node->num_keys - 1;
+        while (i >= 0 && node->key[i] > key)
+        {
+            i--;
+        }
+        i++;
         if (node->is_leaf)
         {
-            while (i >= 0 && node->key[i] > key)
+            for (int j = node->num_keys; j > i; j--)
             {
-                node->key[i + 1] = node->key[i];
-                i--;
+                node->key[j] = node->key[j - 1];
             }
-            node->key[i + 1] = key;
+            node->key[i] = key;
             node->num_keys++;
         }
         else
         {
-            while (i >= 0 && node->key[i] > key)
-            {
-                i--;
-            }
-            i++;
             Node<Type, Ord>* child = static_cast<InternalNode<Type, Ord>*>(node)->child[i];
+            insertAlg(child, key);
             if (isFull(child))
             {
-                splitChild(static_cast<InternalNode<Type, Ord> *>(node), i, child);
-                if (key > node->key[i])
-                {
-                    i++;
-                }
+                splitChild(static_cast<InternalNode<Type, Ord> *>(node), i,child);
             }
-            insertNonFull(static_cast<InternalNode<Type, Ord> *>(node)->child[i], key);
         }
     }
     void insert(Type key)
@@ -405,18 +400,18 @@ struct BTree
         {
             root = createLeaf();
         }
+        insertAlg(root, key);
         if (isFull(root))
         {
             InternalNode<Type, Ord>* newRoot = static_cast<InternalNode<Type, Ord>*>(createInternal());
             newRoot->child[0] = root;
-            splitChild(newRoot, 0, root);
+            splitChild(newRoot, 0,root);
             root = newRoot;
         }
-        insertNonFull(root, key);
     }
 };
 
 int main()
 {
- 
+
 }

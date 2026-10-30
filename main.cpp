@@ -24,17 +24,10 @@ template <typename Type, int Ord>
 struct BTree
 {
     Node<Type, Ord> *root;
-    struct NodeKey
-    {
-        Node <Type, Ord>* node = nullptr;
-        int index = -1;
-        bool isFound = false;
-    };
 
-    NodeKey getNode(Type key)
+    bool search(Type key)
     {
         Node<Type, Ord> *currNode = root;
-        NodeKey node_key;
         while (true)
         {
             if (currNode == nullptr || currNode->num_keys <= 0)
@@ -43,22 +36,13 @@ struct BTree
             while (i < currNode->num_keys && key > currNode->key[i])
                 i++;
             if (i < currNode->num_keys && key == currNode->key[i])
-            {
-                node_key.node = currNode;
-                node_key.index = i;
-                node_key.isFound = true;
-                return node_key;
-            }
+                return true;
             if (currNode->is_leaf)
-                return node_key;
+                return false;
             currNode = static_cast<InternalNode<Type, Ord> *>(currNode)->child[i];
         }
 
-        return node_key;
-    }
-    bool search(Type key)
-    {
-        return getNode(key).isFound;
+        return false;
     }
 
     void DFS(Node<Type,Ord>* node)
@@ -429,5 +413,5 @@ struct BTree
 
 int main()
 {
-    
+
 }

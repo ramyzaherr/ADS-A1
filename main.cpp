@@ -292,73 +292,78 @@ struct BTree
         parent->num_keys++;
         fullChild->num_keys--;
     }
+    void borrowFromRight(Node<Type, Ord> *parent,int idx )
+    {
+        Node<Type, Ord>* child = static_cast<InternalNode<Type, Ord>*>(parent)->child[idx];
+        Node<Type, Ord>* sibling = static_cast<InternalNode<Type, Ord> *>(parent)->child[idx+1];
+        child->key[child->num_keys] = parent->key[idx];
+        parent->key[idx] = sibling->key[0];
+        for (int i = 1 ; i < sibling->num_keys; i++)
+        {
+            sibling->key[i - 1] = sibling->key[i];
+        }
+        if (!child->is_leaf)
+        {
+            static_cast<InternalNode<Type, Ord>*>(child)->child[child->num_keys+1]
+                    = static_cast<InternalNode<Type, Ord>*>(sibling)->child[0];
 
+            for (int i = 1; i <= sibling->num_keys; i++) 
+            {
+                static_cast<InternalNode<Type, Ord>*>(sibling)->child[i - 1] =
+                    static_cast<InternalNode<Type, Ord>*>(sibling)->child[i];
+            }
+
+        }
+        child->num_keys++;
+        sibling->num_keys--;
+    }
+    void borrowFromLeft(Node<Type, Ord> *parent,int idx)
+    {
+        Node<Type, Ord>* child = static_cast<InternalNode<Type, Ord>*>(parent)->child[idx];
+        Node<Type, Ord>* sibling = static_cast<InternalNode<Type, Ord> *>(parent)->child[idx-1];
+        for (int i = child->num_keys; i > 0; i--) 
+        {
+            child->key[i] = child->key[i - 1];
+        }
+        child->key[0] = parent->key[idx - 1];
+        parent->key[idx - 1] = sibling->key[sibling->num_keys - 1];
+        if (!child->is_leaf) {
+            for (int i = child->num_keys + 1; i > 0; i--) 
+            {
+                    static_cast<InternalNode<Type, Ord>*>(child)->child[i] =
+                        static_cast<InternalNode<Type, Ord>*>(child)->child[i - 1];
+            }
+            static_cast<InternalNode<Type, Ord>*>(child)->child[0] =
+            static_cast<InternalNode<Type, Ord>*>(sibling)->child[sibling->num_keys];
+
+        }
+        child->num_keys++;
+        sibling->num_keys--;
+    }
     void fix(Node<Type, Ord> *parent , Node<Type,Ord>* child, int idx )
     {
-        Node<Type, Ord>* sibling;
+        if(!underflow(child)) return;
+        int minKeys = (Ord+1)/2 -1;
 
         // right is the sibling
-        if (idx != parent->num_keys) {
-            sibling = static_cast<InternalNode<Type, Ord> *>(parent)->child[idx+1];
-            int number_keys = sibling->num_keys + 1 + child->num_keys;
-            // borrow
-            if (number_keys > Ord) {
-                child->key[child->num_keys] = parent->key[idx];
-                parent->key[idx] = sibling->key[0];
-
-                for (int i = 1 ; i < sibling->num_keys; i++)
-                {
-                    sibling->key[i - 1] = sibling->key[i];
-                }
-
-                if (!child->is_leaf)
-                {
-                    static_cast<InternalNode<Type, Ord>*>(child)->child[child->num_keys]
-                             = static_cast<InternalNode<Type, Ord>*>(sibling)->child[0];
-
-                    for (int i = 1; i <= sibling->num_keys; i++) {
-                        static_cast<InternalNode<Type, Ord>*>(sibling)->child[i - 1] =
-                            static_cast<InternalNode<Type, Ord>*>(sibling)->child[i];
-                    }
-
-                }
-                child->num_keys++;
-                sibling->num_keys--;
-            }
-            else {
-                if (underflow(child))
-                    merge(parent, idx);
+        if (idx < parent->num_keys) {
+            Node<Type, Ord>*rightSibling = static_cast<InternalNode<Type, Ord> *>(parent)->child[idx+1];
+            if(rightSibling&&rightSibling->num_keys>minKeys)
+            {
+                borrowFromRight(parent,idx);
+                return;
             }
         }
-        else {
-            sibling = static_cast<InternalNode<Type, Ord> *>(parent)->child[idx - 1];
-            int number_keys = sibling->num_keys + 1 + child->num_keys;
-
-            if (number_keys > Ord) {
-
-                for (int i = child->num_keys; i > 0; i--) {
-                    child->key[i] = child->key[i - 1];
+        if(idx>0)
+            {
+                Node<Type, Ord>*leftSibling = static_cast<InternalNode<Type, Ord> *>(parent)->child[idx-1];
+                if(leftSibling&&leftSibling->num_keys>minKeys)
+                {
+                    borrowFromLeft(parent,idx);
+                    return;
                 }
-                child->key[0] = parent->key[idx - 1];
-                parent->key[idx - 1] = sibling->key[sibling->num_keys - 1];
-
-                if (!child->is_leaf) {
-                    for (int i = child->num_keys + 1; i > 0; i--) {
-                        static_cast<InternalNode<Type, Ord>*>(child)->child[i] =
-                            static_cast<InternalNode<Type, Ord>*>(child)->child[i - 1];
-                    }
-                    static_cast<InternalNode<Type, Ord>*>(child)->child[0] =
-                        static_cast<InternalNode<Type, Ord>*>(sibling)->child[sibling->num_keys];
-
-                }
-                child->num_keys++;
-                sibling->num_keys--;
             }
-            else {
-                if (underflow(child))
-                    merge(parent, idx);
-            }
-        }
+        merge(parent,idx);
     }
 
     void insertNonFull(Node<Type, Ord>* node, Type key)
@@ -413,5 +418,5 @@ struct BTree
 
 int main()
 {
-
+ 
 }

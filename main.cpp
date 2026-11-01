@@ -20,9 +20,9 @@ struct LeafNode : public Node<Type, Ord>
 {
     LeafNode()
     {
-        Node<Type,Ord>*leaf=new LeafNode<Type,Ord>();
-        leaf->is_leaf=true;
-        leaf->num_keys=0;
+
+        this->is_leaf=true;
+        this->num_keys=0;
     }
 };
 
@@ -32,12 +32,12 @@ struct InternalNode : public Node<Type, Ord>
     Node<Type, Ord> *child[Ord + 1];
     InternalNode()
     {
-        Node<Type,Ord>*node=new InternalNode<Type,Ord>();
-        node->is_leaf=false;
-        node->num_keys=0;
+
+        this->is_leaf=false;
+        this->num_keys=0;
         for (int i=0;i<=Ord;i++)
         {
-            static_cast<InternalNode<Type,Ord>*>(node)->child[i]=nullptr;
+            static_cast<InternalNode<Type,Ord>*>(this)->child[i]=nullptr;
         }
 
     }
@@ -57,10 +57,10 @@ struct BTree
                 break;
             int i = 0;
             while (i < currNode->num_keys )
-{
-  if (key <= currNode->key[i]) break; 
-    i++;
-}
+            {
+                if (key <= currNode->key[i]) break;
+                    i++;
+            }
              if (i < currNode->num_keys && key == currNode->key[i])
                 return true;
             if (currNode->is_leaf)
@@ -104,7 +104,7 @@ struct BTree
                 node->num_keys--;
             }
         }
-else
+        else
         {
             if(found)
             {
@@ -119,7 +119,7 @@ else
                 eraseAlg(child,pre);
                 fix(node , child , idx);
             }
-    else
+            else
             {
                 Node<Type , Ord>* child = static_cast<InternalNode<Type, Ord>*>(node)->child[idx];
                 eraseAlg(child,key);
@@ -138,7 +138,7 @@ else
             {
                 root = nullptr;
             }
-    else
+            else
             {
                 root = static_cast<InternalNode<Type, Ord>*>(root)->child[0];
             }
@@ -152,10 +152,7 @@ else
 
         if (node != root)
         {
-            if (node->num_keys <(Ord + 1)/2 - 1)
-            {
-                return true;
-            }
+            if (node->num_keys <(Ord + 1)/2 - 1) return true;
             return false;
         }
         if (node->num_keys == 0) return true;
@@ -282,7 +279,7 @@ else
             for (int i = mid + 1; i <= Ord; i++  )
             {
                 static_cast<InternalNode<Type, Ord> *>(node1)->child[i-(mid+1)] = static_cast<InternalNode<Type, Ord> *>(
-                fullChild)->child[i];
+                                                                                                                        fullChild)->child[i];
             }
         }
 
@@ -372,8 +369,9 @@ else
     void insertAlg(Node<Type, Ord>* node, Type key)
     {
         int i = node->num_keys - 1;
-        while (i >= 0 && node->key[i] > key)
+        while (i >= 0 )
         {
+            if ( node->key[i] <= key) break;
             i--;
         }
         i++;

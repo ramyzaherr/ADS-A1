@@ -142,7 +142,7 @@ struct BTree
             {
                 root = static_cast<InternalNode<Type, Ord>*>(root)->child[0];
             }
-            delete old;
+            freeNode(old);
         }
 
     }
@@ -212,7 +212,7 @@ struct BTree
                          =static_cast<InternalNode<Type, Ord> *>(parent)->child[i];
             }
             parent->num_keys--;
-            delete sibling;
+            freeNode(sibling);
 
         }
         else
@@ -248,7 +248,7 @@ struct BTree
             sibling->num_keys += child_node->num_keys + 1;
             child_node->num_keys = 0;
             parent->num_keys--;
-            delete child_node;
+            freeNode(child_node);
         }
 
     }
@@ -411,7 +411,7 @@ struct BTree
         }
     }
 
-    void freeSingleNode(Node<Type, Ord>* node)
+    void freeNode(Node<Type, Ord>* node)
     {
         if (!node) return;
         if (node->is_leaf)
@@ -435,7 +435,7 @@ struct BTree
                 clear(internalNode->child[i]);
             }
         }
-        freeSingleNode(node);
+        freeNode(node);
     }
 
     ~BTree()

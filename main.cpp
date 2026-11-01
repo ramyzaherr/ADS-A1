@@ -1,3 +1,9 @@
+/* Ramy Zaher 20240187
+   Mohamed Atef 20240512
+   Adham Amgad  20240066
+   Amir Mostafa 20240092
+   Mohammed Mahmoud 20240527 */
+
 #include <bits/stdc++.h>
 using namespace std;
 
@@ -12,12 +18,29 @@ struct Node
 template <typename Type, int Ord>
 struct LeafNode : public Node<Type, Ord>
 {
+    LeafNode()
+    {
+        Node<Type,Ord>*leaf=new LeafNode<Type,Ord>();
+        leaf->is_leaf=true;
+        leaf->num_keys=0;
+    }
 };
 
 template <typename Type, int Ord>
 struct InternalNode : public Node<Type, Ord>
 {
     Node<Type, Ord> *child[Ord + 1];
+    InternalNode()
+    {
+        Node<Type,Ord>*node=new InternalNode<Type,Ord>();
+        node->is_leaf=false;
+        node->num_keys=0;
+        for (int i=0;i<=Ord;i++)
+        {
+            static_cast<InternalNode<Type,Ord>*>(node)->child[i]=nullptr;
+        }
+
+    }
 };
 
 template <typename Type, int Ord>
@@ -33,9 +56,12 @@ struct BTree
             if (currNode == nullptr || currNode->num_keys <= 0)
                 break;
             int i = 0;
-            while (i < currNode->num_keys && key > currNode->key[i])
-                i++;
-            if (i < currNode->num_keys && key == currNode->key[i])
+            while (i < currNode->num_keys )
+{
+  if (key <= currNode->key[i]) break; 
+    i++;
+}
+             if (i < currNode->num_keys && key == currNode->key[i])
                 return true;
             if (currNode->is_leaf)
                 return false;
@@ -52,8 +78,7 @@ struct BTree
         int i = 0;
         for (i = 0; i < node->num_keys; i++)
         {
-            if(!node->is_leaf)
-                DFS(static_cast<InternalNode<Type, Ord> *>(node)->child[i]);
+            if(!node->is_leaf) DFS(static_cast<InternalNode<Type, Ord> *>(node)->child[i]);
             cout << node->key[i]<<" ";
         }
         if (!node->is_leaf)
@@ -62,8 +87,9 @@ struct BTree
     void eraseAlg(Node<Type,Ord>*node,Type key)
     {
         int idx=0;
-        while (idx<node->num_keys && node->key[idx]<key)
+        while (idx<node->num_keys)
         {
+	    if (node->key[idx] >= key) break;
             idx++;
         }
         bool found = idx<node->num_keys && node->key[idx]==key;
@@ -77,7 +103,8 @@ struct BTree
                 }
                 node->num_keys--;
             }
-        }else
+        }
+else
         {
             if(found)
             {
@@ -90,21 +117,12 @@ struct BTree
                 node->key[idx] = pre;
                 Node<Type , Ord>* child = static_cast<InternalNode<Type, Ord>*>(node)->child[idx];
                 eraseAlg(child,pre);
-                //fix
-                // if (underflow(child))
-                // {
-                //     merge(node,idx);
-                // }
                 fix(node , child , idx);
-            }else
+            }
+    else
             {
                 Node<Type , Ord>* child = static_cast<InternalNode<Type, Ord>*>(node)->child[idx];
                 eraseAlg(child,key);
-                //fix
-                // if (underflow(child))
-                // {
-                //     merge(node,idx);
-                // }
                 fix(node , child , idx);
             }
         }
@@ -119,7 +137,8 @@ struct BTree
             if(root->is_leaf)
             {
                 root = nullptr;
-            }else
+            }
+    else
             {
                 root = static_cast<InternalNode<Type, Ord>*>(root)->child[0];
             }
@@ -129,7 +148,7 @@ struct BTree
     }
     bool underflow(Node<Type,Ord>* node)
     {
-        if (node == nullptr)return false;
+        if (node == nullptr) return false;
 
         if (node != root)
         {
@@ -139,7 +158,7 @@ struct BTree
             }
             return false;
         }
-        if (node->num_keys == 0)return true;
+        if (node->num_keys == 0) return true;
         return  false;
     }
 
@@ -189,7 +208,7 @@ struct BTree
                 parent->key[i-1]=parent->key[i];
             }
 
-            // fix oarent child
+            // fix parent child
             for (int i = idx+2; i <= parent->num_keys; i++)
             {
                 static_cast<InternalNode<Type, Ord> *>(parent)->child[i - 1]
@@ -236,25 +255,9 @@ struct BTree
         }
 
     }
-    static Node<Type, Ord>* createLeaf()
-    {
-        Node<Type,Ord>*leaf=new LeafNode<Type,Ord>();
-        leaf->is_leaf=true;
-        leaf->num_keys=0;
-        return leaf;
-    }
-    static Node<Type, Ord>* createInternal()
-    {
-        Node<Type,Ord>*node=new InternalNode<Type,Ord>();
-        node->is_leaf=false;
-        node->num_keys=0;
-        for (int i=0;i<=Ord;i++)
-        {
-            static_cast<InternalNode<Type,Ord>*>(node)->child[i]=nullptr;
-        }
-        return node;
-    }
-    static bool isFull(Node<Type, Ord>* node)
+
+
+    bool isFull(Node<Type, Ord>* node)
     {
         return node!=nullptr && node->num_keys==Ord;
     }
@@ -263,8 +266,8 @@ struct BTree
     {
         Node<Type, Ord> *node1;
 
-        if (fullChild->is_leaf) {node1 = createLeaf();}
-        else {node1 = createInternal();}
+        if (fullChild->is_leaf) {node1 = new LeafNode<Type,Ord>();}
+        else {node1 = new InternalNode<Type,Ord>();}
         int mid = Ord / 2;
 
         for (int i = mid + 1; i < Ord; i++)
@@ -398,12 +401,12 @@ struct BTree
         if (search(key)) return;
         if (!root)
         {
-            root = createLeaf();
+            root = new LeafNode<Type,Ord>();
         }
         insertAlg(root, key);
         if (isFull(root))
         {
-            InternalNode<Type, Ord>* newRoot = static_cast<InternalNode<Type, Ord>*>(createInternal());
+            InternalNode<Type, Ord>* newRoot = static_cast<InternalNode<Type, Ord>*>(new InternalNode<Type,Ord>());
             newRoot->child[0] = root;
             splitChild(newRoot, 0,root);
             root = newRoot;

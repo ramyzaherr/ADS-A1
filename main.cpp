@@ -253,45 +253,6 @@ struct BTree
 
     }
 
-
-    bool isFull(Node<Type, Ord>* node)
-    {
-        return node!=nullptr && node->num_keys==Ord;
-    }
-
-    void splitChild(InternalNode<Type, Ord> *parent, int index, Node<Type, Ord> *fullChild)
-    {
-        Node<Type, Ord> *node1;
-
-        if (fullChild->is_leaf) {node1 = new LeafNode<Type,Ord>();}
-        else {node1 = new InternalNode<Type,Ord>();}
-        int mid = Ord / 2;
-
-        for (int i = mid + 1; i < Ord; i++)
-        {
-            node1->key[i - (mid + 1)] = fullChild->key[i];
-            node1->num_keys++;
-            fullChild->num_keys--;
-        }
-
-        if (!fullChild->is_leaf)
-        {
-            for (int i = mid + 1; i <= Ord; i++  )
-            {
-                static_cast<InternalNode<Type, Ord> *>(node1)->child[i-(mid+1)] = static_cast<InternalNode<Type, Ord> *>(
-                                                                                                                        fullChild)->child[i];
-            }
-        }
-
-        for (int i=parent->num_keys;i>index;i--) {parent->key[i]=parent->key[i-1];}
-        parent->key[index]=fullChild->key[mid];
-
-
-        for (int i=parent->num_keys+1;i>index+1;i--) {parent->child[i]=parent->child[i-1];}
-        parent->child[index+1]=node1;
-        parent->num_keys++;
-        fullChild->num_keys--;
-    }
     void borrowFromRight(Node<Type, Ord> *parent,int idx )
     {
         Node<Type, Ord>* child = static_cast<InternalNode<Type, Ord>*>(parent)->child[idx];
@@ -365,7 +326,44 @@ struct BTree
             }
         merge(parent,idx);
     }
+    bool isFull(Node<Type, Ord>* node)
+    {
+        return node!=nullptr && node->num_keys==Ord;
+    }
 
+    void splitChild(InternalNode<Type, Ord> *parent, int index, Node<Type, Ord> *fullChild)
+    {
+        Node<Type, Ord> *node1;
+
+        if (fullChild->is_leaf) {node1 = new LeafNode<Type,Ord>();}
+        else {node1 = new InternalNode<Type,Ord>();}
+        int mid = Ord / 2;
+
+        for (int i = mid + 1; i < Ord; i++)
+        {
+            node1->key[i - (mid + 1)] = fullChild->key[i];
+            node1->num_keys++;
+            fullChild->num_keys--;
+        }
+
+        if (!fullChild->is_leaf)
+        {
+            for (int i = mid + 1; i <= Ord; i++  )
+            {
+                static_cast<InternalNode<Type, Ord> *>(node1)->child[i-(mid+1)] = static_cast<InternalNode<Type, Ord> *>(
+                                                                                                                        fullChild)->child[i];
+            }
+        }
+
+        for (int i=parent->num_keys;i>index;i--) {parent->key[i]=parent->key[i-1];}
+        parent->key[index]=fullChild->key[mid];
+
+
+        for (int i=parent->num_keys+1;i>index+1;i--) {parent->child[i]=parent->child[i-1];}
+        parent->child[index+1]=node1;
+        parent->num_keys++;
+        fullChild->num_keys--;
+    }
     void insertAlg(Node<Type, Ord>* node, Type key)
     {
         int i = node->num_keys - 1;

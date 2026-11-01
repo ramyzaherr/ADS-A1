@@ -410,6 +410,39 @@ struct BTree
             root = newRoot;
         }
     }
+
+    void freeSingleNode(Node<Type, Ord>* node)
+    {
+        if (!node) return;
+        if (node->is_leaf)
+        {
+            delete static_cast<LeafNode<Type, Ord>*>(node);
+        }
+        else
+        {
+            delete static_cast<InternalNode<Type, Ord>*>(node);
+        }
+    }
+
+    void clear(Node<Type, Ord>* node)
+    {
+        if (!node) return;
+        if (!node->is_leaf)
+        {
+           InternalNode<Type,Ord>* internalNode = static_cast<InternalNode<Type, Ord>*>(node);
+            for (int i = 0; i <= internalNode->num_keys; i++)
+            {
+                clear(internalNode->child[i]);
+            }
+        }
+        freeSingleNode(node);
+    }
+
+    ~BTree()
+    {
+        clear(root);
+        root = nullptr;
+    }
 };
 
 int main()

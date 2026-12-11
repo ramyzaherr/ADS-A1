@@ -89,7 +89,7 @@ struct BTree
         int idx=0;
         while (idx<node->num_keys)
         {
-	    if (node->key[idx] >= key) break;
+        if (node->key[idx] >= key) break;
             idx++;
         }
         bool found = idx<node->num_keys && node->key[idx]==key;
@@ -288,7 +288,8 @@ struct BTree
         }
         child->key[0] = parent->key[idx - 1];
         parent->key[idx - 1] = sibling->key[sibling->num_keys - 1];
-        if (!child->is_leaf) {
+        if (!child->is_leaf)
+        {
             for (int i = child->num_keys + 1; i > 0; i--)
             {
                     static_cast<InternalNode<Type, Ord>*>(child)->child[i] =
@@ -307,7 +308,8 @@ struct BTree
         int minKeys = (Ord+1)/2 -1;
 
         // right is the sibling
-        if (idx < parent->num_keys) {
+        if (idx < parent->num_keys)
+        {
             Node<Type, Ord>*rightSibling = static_cast<InternalNode<Type, Ord> *>(parent)->child[idx+1];
             if(rightSibling&&rightSibling->num_keys>minKeys)
             {
